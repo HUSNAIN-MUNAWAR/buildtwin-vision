@@ -24,7 +24,9 @@ services:
     build: {context: ., dockerfile: infra/docker/backend.Dockerfile}
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-buildtwin}:${POSTGRES_PASSWORD:-buildtwin-dev}@postgres:5432/${POSTGRES_DB:-buildtwin}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
       JWT_SECRET: ${JWT_SECRET:-local-compose-secret-at-least-32-characters}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-60}
       MEDIA_ROOT: /app/sample_data
       REDIS_URL: redis://redis:6379/0
     volumes: ["./sample_data:/app/sample_data"]

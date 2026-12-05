@@ -162,14 +162,16 @@ cp .env.example .env
 | Variable | Purpose | Local default |
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy database URL | SQLite file in `backend/buildtwin.db` |
-| `JWT_SECRET` | JWT signing secret | Development-only fallback in code; set a strong value outside demos |
+| `ENVIRONMENT` | Runtime security profile | `development` |
+| `JWT_SECRET` | JWT signing secret | Development-only fallback; production requires a unique random value of at least 32 characters |
+| `ACCESS_TOKEN_MINUTES` | JWT access-token lifetime | `480` in development; production requires `1`–`60` |
 | `MEDIA_ROOT` | Root for sample/uploaded media | `sample_data/` |
 | `MAX_UPLOAD_BYTES` | Upload size limit | `104857600` |
 | `NEXT_PUBLIC_API_URL` | Frontend API base URL | `http://localhost:8000/api/v1` |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Compose PostgreSQL settings | Demo values only |
 | `REDIS_URL` | Queue/cache adapter URL | `redis://redis:6379/0` |
 
-Never commit real `.env` files, credentials, tokens, production databases, or private media.
+Never commit real `.env` files, credentials, tokens, production databases, or private media. When `ENVIRONMENT=production`, the API refuses to start with the documented development secret or an access-token lifetime longer than 60 minutes.
 
 ## Docker
 
@@ -263,7 +265,7 @@ scripts/           Smoke test, public-data download, demo generation, and previe
 
 ## Security Notes
 
-Implemented controls include password hashing, signed expiring JWTs, role-gated mutations, organization scoping, safe upload filenames, upload size/type validation, fixed media roots, CORS allowlisting, common security headers, and audit logging.
+Implemented controls include password hashing, signed expiring JWTs, fail-closed production JWT configuration, role-gated mutations, organization scoping, safe upload filenames, upload size/type validation, fixed media roots, CORS allowlisting, common security headers, and audit logging.
 
 Before production use, add managed secrets, HTTPS, SSO or refresh-token rotation, rate limiting, malware scanning for uploads, object storage, database least privilege, centralized logging, backups, dependency/container scanning, and formal authorization tests. See [SECURITY.md](SECURITY.md).
 
