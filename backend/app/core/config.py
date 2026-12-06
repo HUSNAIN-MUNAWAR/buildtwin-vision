@@ -14,6 +14,7 @@ INSECURE_JWT_SECRETS = {
 }
 PRODUCTION_ENVIRONMENTS = {"production", "prod"}
 
+
 class Settings(BaseModel):
     app_name: str = "BuildTwin Vision"
     api_prefix: str = "/api/v1"
@@ -33,6 +34,7 @@ class Settings(BaseModel):
             raise ValueError("JWT_SECRET must be a unique random value of at least 32 characters in production")
         if not 1 <= self.access_token_minutes <= 60:
             raise ValueError("ACCESS_TOKEN_MINUTES must be between 1 and 60 in production")
+
 
 settings = Settings()
 settings.validate_runtime_security()

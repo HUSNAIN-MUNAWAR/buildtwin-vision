@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -11,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "sample_data" / "public" / "nyc_dob_permit_sample.csv"
 RAW = ROOT / "sample_data" / "public" / "raw" / "nyc_dob_permit_sample_raw.json"
 API = "https://data.cityofnewyork.us/resource/ipu4-2q9a.json"
-SOURCE = "https://data.cityofnewyork.us/Housing-Development/DOB-Permit-Issuance/ipu4-2q9a"
+SOURCE = (
+    "https://data.cityofnewyork.us/Housing-Development/DOB-Permit-Issuance/ipu4-2q9a"
+)
 TERMS = "https://opendata.cityofnewyork.us/overview/#termsofuse"
 
 FIELDS = [

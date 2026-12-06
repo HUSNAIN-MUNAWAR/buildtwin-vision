@@ -27,4 +27,5 @@ def require_roles(*roles: str):
         if user.role not in roles:
             raise HTTPException(status_code=403, detail="Insufficient role")
         return user
+
     return dependency

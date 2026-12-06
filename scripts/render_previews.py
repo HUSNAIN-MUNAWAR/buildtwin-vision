@@ -9,11 +9,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from fastapi.testclient import TestClient
-from PIL import Image, ImageDraw, ImageFont
+from fastapi.testclient import TestClient  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-from app.core.config import settings
-from app.main import app
+from app.core.config import settings  # noqa: E402
+from app.main import app  # noqa: E402
 
 OUT = ROOT / "screenshots"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -33,7 +33,10 @@ FONT = ImageFont.load_default()
 
 
 client = TestClient(app)
-token = client.post("/api/v1/auth/login", json={"email": "admin@buildtwin.local", "password": "BuildTwin123!"}).json()["access_token"]
+token = client.post(
+    "/api/v1/auth/login",
+    json={"email": "admin@buildtwin.local", "password": "BuildTwin123!"},
+).json()["access_token"]
 headers = {"Authorization": f"Bearer {token}"}
 
 
@@ -50,11 +53,20 @@ def media_path(url: str) -> Path | None:
     return path if path.exists() else None
 
 
-def text(draw: ImageDraw.ImageDraw, xy: tuple[int, int], value: Any, fill: str = TEXT) -> None:
+def text(
+    draw: ImageDraw.ImageDraw, xy: tuple[int, int], value: Any, fill: str = TEXT
+) -> None:
     draw.text(xy, str(value), fill=fill, font=FONT)
 
 
-def wrap(draw: ImageDraw.ImageDraw, xy: tuple[int, int], value: str, width: int, fill: str = MUTED, line_height: int = 17) -> int:
+def wrap(
+    draw: ImageDraw.ImageDraw,
+    xy: tuple[int, int],
+    value: str,
+    width: int,
+    fill: str = MUTED,
+    line_height: int = 17,
+) -> int:
     y = xy[1]
     for line in textwrap.wrap(str(value), width=max(12, width // 8)):
         draw.text((xy[0], y), line, fill=fill, font=FONT)
@@ -62,7 +74,14 @@ def wrap(draw: ImageDraw.ImageDraw, xy: tuple[int, int], value: str, width: int,
     return y
 
 
-def card(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], title: str, value: Any, detail: str = "", tone: str = LINE) -> None:
+def card(
+    draw: ImageDraw.ImageDraw,
+    box: tuple[int, int, int, int],
+    title: str,
+    value: Any,
+    detail: str = "",
+    tone: str = LINE,
+) -> None:
     draw.rounded_rectangle(box, radius=10, fill=PANEL, outline=tone)
     x, y, _, _ = box
     text(draw, (x + 16, y + 14), title.upper(), MUTED)
@@ -72,10 +91,18 @@ def card(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], title: str, 
 
 
 def status(draw: ImageDraw.ImageDraw, xy: tuple[int, int], value: str) -> None:
-    color = GREEN if value in {"complete", "completed", "approved", "accepted", "online", "live"} else RED if value in {"critical", "high", "delayed", "blocked", "offline", "rejected"} else ACCENT
+    color = (
+        GREEN
+        if value in {"complete", "completed", "approved", "accepted", "online", "live"}
+        else RED
+        if value in {"critical", "high", "delayed", "blocked", "offline", "rejected"}
+        else ACCENT
+    )
     label = value.replace("_", " ").upper()
     w = 8 * len(label) + 16
-    draw.rounded_rectangle((xy[0], xy[1], xy[0] + w, xy[1] + 22), radius=11, fill="#17232d", outline=color)
+    draw.rounded_rectangle(
+        (xy[0], xy[1], xy[0] + w, xy[1] + 22), radius=11, fill="#17232d", outline=color
+    )
     text(draw, (xy[0] + 8, xy[1] + 6), label, color)
 
 
@@ -86,10 +113,20 @@ def display_activity_id(value: str) -> str:
     return f"NYC-{parts[2]}-{parts[-1]}" if len(parts) > 4 else value
 
 
-def progress(draw: ImageDraw.ImageDraw, xy: tuple[int, int], actual: float, planned: float = 0, width: int = 180) -> None:
+def progress(
+    draw: ImageDraw.ImageDraw,
+    xy: tuple[int, int],
+    actual: float,
+    planned: float = 0,
+    width: int = 180,
+) -> None:
     x, y = xy
     draw.rounded_rectangle((x, y, x + width, y + 7), radius=4, fill="#25343f")
-    draw.rounded_rectangle((x, y, x + int(width * min(100, max(0, actual)) / 100), y + 7), radius=4, fill=BLUE)
+    draw.rounded_rectangle(
+        (x, y, x + int(width * min(100, max(0, actual)) / 100), y + 7),
+        radius=4,
+        fill=BLUE,
+    )
     px = x + int(width * min(100, max(0, planned)) / 100)
     draw.rectangle((px, y - 3, px + 2, y + 10), fill=ACCENT)
 
@@ -105,7 +142,21 @@ def shell(title: str, subtitle: str) -> tuple[Image.Image, ImageDraw.ImageDraw]:
     draw.rounded_rectangle((18, 88, 226, 150), radius=10, fill="#111d27", outline=LINE)
     text(draw, (34, 104), "PUBLIC DATA DEMO", ACCENT)
     wrap(draw, (34, 126), "NYC DOB permits + local evidence pipeline", 175)
-    nav = ["Command Center", "Digital Twin", "4D Schedule", "Captures", "Progress", "Changes", "Safety", "Quality", "Risk", "Reports", "Cameras", "Alerts", "Audit"]
+    nav = [
+        "Command Center",
+        "Digital Twin",
+        "4D Schedule",
+        "Captures",
+        "Progress",
+        "Changes",
+        "Safety",
+        "Quality",
+        "Risk",
+        "Reports",
+        "Cameras",
+        "Alerts",
+        "Audit",
+    ]
     y = 178
     for item in nav:
         fill = "#17232d" if item.lower() in title.lower() else "#0b131b"
@@ -143,15 +194,31 @@ activities = get("/api/v1/schedule/activities?project_id=1")
 risk_rows = get("/api/v1/risk/activities?project_id=1")
 dataset = get("/api/v1/datasets/public-demo?project_id=1")
 
-img, d = shell("Command Center", "Planned-versus-actual control with NYC DOB public permit records mapped into the demo schedule.")
+img, d = shell(
+    "Command Center",
+    "Planned-versus-actual control with NYC DOB public permit records mapped into the demo schedule.",
+)
 d.rounded_rectangle((280, 132, 1360, 178), radius=10, fill=PANEL2, outline="#355066")
 text(d, (300, 148), dataset["title"], ACCENT)
-text(d, (455, 148), f"{dataset['records']} public records | planned {dataset['planned_progress']}% | approved {dataset['approved_progress']}%", TEXT)
+text(
+    d,
+    (455, 148),
+    f"{dataset['records']} public records | planned {dataset['planned_progress']}% | approved {dataset['approved_progress']}%",
+    TEXT,
+)
 kpis = [
     ("Planned", f"{dashboard['planned_progress']}%", "Baseline"),
-    ("Approved", f"{dashboard['approved_actual_progress']}%", f"{dashboard['schedule_variance']} pts variance"),
+    (
+        "Approved",
+        f"{dashboard['approved_actual_progress']}%",
+        f"{dashboard['schedule_variance']} pts variance",
+    ),
     ("Public permits", dashboard["public_permit_activities"], "NYC DOB sample"),
-    ("At risk", dashboard["at_risk_activities"], f"{dashboard['delayed_activities']} delayed"),
+    (
+        "At risk",
+        dashboard["at_risk_activities"],
+        f"{dashboard['delayed_activities']} delayed",
+    ),
     ("Safety", dashboard["critical_safety_events"], "open high/critical"),
     ("Evidence age", f"{dashboard['evidence_freshness_hours']}h", "latest observation"),
 ]
@@ -173,7 +240,10 @@ for alert in dashboard["alerts"][:5]:
     y += 64
 save("command-center", img)
 
-img, d = shell("4D Schedule", "Synthetic site activities plus NYC DOB public permit sample activities.")
+img, d = shell(
+    "4D Schedule",
+    "Synthetic site activities plus NYC DOB public permit sample activities.",
+)
 y = 145
 for row in activities[:13]:
     d.rounded_rectangle((280, y, 1360, y + 48), radius=8, fill=PANEL, outline=LINE)
@@ -185,7 +255,10 @@ for row in activities[:13]:
     y += 56
 save("schedule", img)
 
-img, d = shell("Risk Forecast", "Heuristic delay-risk contributions for public permit sample and local site workflow.")
+img, d = shell(
+    "Risk Forecast",
+    "Heuristic delay-risk contributions for public permit sample and local site workflow.",
+)
 y = 145
 for row in risk_rows[:8]:
     d.rounded_rectangle((280, y, 1360, y + 78), radius=8, fill=PANEL, outline=LINE)
@@ -199,7 +272,9 @@ for row in risk_rows[:8]:
 save("risk", img)
 
 models = get("/api/v1/bim/models?project_id=1")
-elements = get(f"/api/v1/bim/models/{next(x for x in models if x['status']=='completed')['id']}/elements")
+elements = get(
+    f"/api/v1/bim/models/{next(x for x in models if x['status'] == 'completed')['id']}/elements"
+)
 img, d = shell("Digital Twin", "IFC element register linked to construction context.")
 y = 145
 for row in elements[:10]:
@@ -212,20 +287,58 @@ for row in elements[:10]:
 save("digital-twin", img)
 
 for name, title, path, key in [
-    ("progress-review", "Progress Review", "/api/v1/progress/observations?project_id=1", "evidence_url"),
-    ("change-analysis", "Change Analysis", "/api/v1/changes?project_id=1", "overlay_url"),
-    ("safety", "Safety Operations", "/api/v1/safety/events?project_id=1", "evidence_url"),
-    ("quality", "Quality Intelligence", "/api/v1/quality/observations?project_id=1", "evidence_url"),
+    (
+        "progress-review",
+        "Progress Review",
+        "/api/v1/progress/observations?project_id=1",
+        "evidence_url",
+    ),
+    (
+        "change-analysis",
+        "Change Analysis",
+        "/api/v1/changes?project_id=1",
+        "overlay_url",
+    ),
+    (
+        "safety",
+        "Safety Operations",
+        "/api/v1/safety/events?project_id=1",
+        "evidence_url",
+    ),
+    (
+        "quality",
+        "Quality Intelligence",
+        "/api/v1/quality/observations?project_id=1",
+        "evidence_url",
+    ),
 ]:
     rows = get(path)
-    img, d = shell(title, "Evidence and review records generated by the local processing pipeline.")
+    img, d = shell(
+        title, "Evidence and review records generated by the local processing pipeline."
+    )
     x, y = 280, 145
     for row in rows[:4]:
-        d.rounded_rectangle((x, y, x + 500, y + 300), radius=10, fill=PANEL, outline=LINE)
+        d.rounded_rectangle(
+            (x, y, x + 500, y + 300), radius=10, fill=PANEL, outline=LINE
+        )
         paste_evidence(img, (x + 12, y + 12, x + 488, y + 190), row.get(key, ""))
-        label = row.get("activity") or row.get("candidate_type") or row.get("event_type") or f"Change {row.get('id')}"
+        label = (
+            row.get("activity")
+            or row.get("candidate_type")
+            or row.get("event_type")
+            or f"Change {row.get('id')}"
+        )
         wrap(d, (x + 18, y + 205), str(label).replace("_", " "), 430, TEXT)
-        status(d, (x + 18, y + 252), str(row.get("review_status") or row.get("status") or row.get("severity") or "record"))
+        status(
+            d,
+            (x + 18, y + 252),
+            str(
+                row.get("review_status")
+                or row.get("status")
+                or row.get("severity")
+                or "record"
+            ),
+        )
         x += 530
         if x > 920:
             x, y = 280, y + 330
@@ -248,17 +361,39 @@ for name, title, path in [
     save(name, img)
 
 for name, title, subtitle in [
-    ("landing", "BuildTwin Vision", "Evidence-first 4D construction intelligence using public DOB permit samples and local vision outputs."),
-    ("login", "Local Demo Login", "Use deterministic demo credentials; data is public/sample and not a customer deployment."),
-    ("captures", "Site Captures", "Persisted image and MP4 evidence generated by the local demo pipeline."),
-    ("pdf-report-preview", "PDF Report Preview", "Report generated from persisted KPIs, risks, alerts, and public permit sample metadata."),
+    (
+        "landing",
+        "BuildTwin Vision",
+        "Evidence-first 4D construction intelligence using public DOB permit samples and local vision outputs.",
+    ),
+    (
+        "login",
+        "Local Demo Login",
+        "Use deterministic demo credentials; data is public/sample and not a customer deployment.",
+    ),
+    (
+        "captures",
+        "Site Captures",
+        "Persisted image and MP4 evidence generated by the local demo pipeline.",
+    ),
+    (
+        "pdf-report-preview",
+        "PDF Report Preview",
+        "Report generated from persisted KPIs, risks, alerts, and public permit sample metadata.",
+    ),
 ]:
     img, d = shell(title, subtitle)
     d.rounded_rectangle((330, 240, 1120, 530), radius=18, fill=PANEL, outline=LINE)
     wrap(d, (380, 300), subtitle, 650, TEXT, 24)
     card(d, (390, 400, 560, 500), "Public records", dataset["records"], "NYC DOB")
     card(d, (590, 400, 760, 500), "Activities", len(activities), "Seeded schedule")
-    card(d, (790, 400, 960, 500), "Reports", len(get("/api/v1/reports?project_id=1")), "PDF output")
+    card(
+        d,
+        (790, 400, 960, 500),
+        "Reports",
+        len(get("/api/v1/reports?project_id=1")),
+        "PDF output",
+    )
     save(name, img)
 
 print(f"rendered {len(list(OUT.glob('*.png')))} PNG previews from FastAPI seeded data")

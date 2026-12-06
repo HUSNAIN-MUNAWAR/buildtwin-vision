@@ -15,4 +15,4 @@ def point_inside(points: list[list[float]], x: float, y: float) -> bool:
 
 
 def box_centroid_inside(points: list[list[float]], box: dict) -> bool:
-    return point_inside(points, (box["x1"] + box["x2"])/2, (box["y1"] + box["y2"])/2)
+    return point_inside(points, (box["x1"] + box["x2"]) / 2, (box["y1"] + box["y2"]) / 2)

@@ -31,7 +31,13 @@ def verify_password(password: str, encoded: str) -> bool:
 
 def create_access_token(user_id: int, organization_id: int, role: str) -> str:
     now = datetime.now(timezone.utc)
-    payload = {"sub": str(user_id), "org": organization_id, "role": role, "iat": now, "exp": now + timedelta(minutes=settings.access_token_minutes)}
+    payload = {
+        "sub": str(user_id),
+        "org": organization_id,
+        "role": role,
+        "iat": now,
+        "exp": now + timedelta(minutes=settings.access_token_minutes),
+    }
     encoded = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     return encoded.decode() if isinstance(encoded, bytes) else encoded
 
