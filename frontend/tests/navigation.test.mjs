@@ -11,3 +11,9 @@ test("digital twin exposes explicit empty states",()=>{
   assert.match(operationsSource,/This model has no parsed IFC elements/);
   assert.match(operationsSource,/mode==="digital-twin"\)return renderDigitalTwin\(rows,elements\)/);
 });
+test("report downloads fail visibly instead of saving an API error as a PDF",()=>{
+  assert.match(operationsSource,/if\(!response\.ok\)/);
+  assert.match(operationsSource,/Download failed/);
+  assert.match(operationsSource,/application\/pdf/);
+  assert.match(operationsSource,/downloadingReportId/);
+});
