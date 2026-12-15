@@ -2,7 +2,7 @@ from pathlib import Path
 
 from app.core.config import settings
 from app.db.session import SessionLocal
-from app.models.entities import Organization, Project
+from app.models.entities import Organization, Project, Report
 
 
 def test_health_and_ready(client):
@@ -119,3 +119,23 @@ def test_report_download(client, headers):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("application/pdf")
     assert response.content.startswith(b"%PDF")
+
+
+def test_report_download_rejects_path_outside_media_root(client, headers):
+    reports = client.get("/api/v1/reports?project_id=1", headers=headers).json()
+    report_id = reports[0]["id"]
+    outside_path = Path(__file__).resolve().parents[2] / "README.md"
+    with SessionLocal() as db:
+        report = db.get(Report, report_id)
+        original_path = report.path
+        report.path = str(outside_path)
+        db.commit()
+    try:
+        response = client.get(f"/api/v1/reports/{report_id}/download", headers=headers)
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Report file not found"
+    finally:
+        with SessionLocal() as db:
+            report = db.get(Report, report_id)
+            report.path = original_path
+            db.commit()

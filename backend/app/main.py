@@ -1084,6 +1084,11 @@ def generate_report(
 @app.get("/api/v1/reports/{report_id}/download")
 def download_report(report_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     r = scoped(db, Report, user, report_id)
-    if not Path(r.path).exists():
+    try:
+        report_path = Path(r.path).resolve()
+        report_path.relative_to(settings.media_root.resolve())
+    except (OSError, RuntimeError, TypeError, ValueError):
+        raise HTTPException(404, "Report file not found") from None
+    if not report_path.is_file():
         raise HTTPException(404, "Report file not found")
-    return FileResponse(r.path, media_type="application/pdf", filename=Path(r.path).name)
+    return FileResponse(report_path, media_type="application/pdf", filename=report_path.name)
